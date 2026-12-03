@@ -232,6 +232,9 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 
 	for m in orders
 		ret_dict[m] = dict_results[m-1].entropy - dict_results[m].entropy
+		if ret_dict[m] < 0
+			@warn "Connected information at order $m is negative: $(ret_dict[m])"
+		end
 	end
 
 	return ret_dict, dict_results
@@ -359,6 +362,9 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 			continue
 		end
 		ret_dict[m] = dict_results[m-1].entropy - dict_results[m].entropy
+		if ret_dict[m] < 0
+			@warn "Connected information at order $m is negative: $(ret_dict[m])"
+		end
 	end
 
 	return ret_dict, dict_results

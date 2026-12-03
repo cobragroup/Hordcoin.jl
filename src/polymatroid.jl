@@ -197,7 +197,9 @@ function polymatroid_optim(method::PolymatroidEntropyMethod,
 	#if (!is_solved_and_feasible(model))
 	#    throw(DomainError("Model is not feasible with method $(method) and marginal size $(marginal_size)"))
 	#end
-
+	if !is_solved_and_feasible(model)
+		@info "Model is not feasible with method $(method) and marginal size $(marginal_size)"
+	end
 	return objective_value(model), value.(h), ent, s_i
 
 end
