@@ -134,15 +134,18 @@ function maximise_entropy(counts::Array{<:Integer}, marginal_size::S, method::Ab
 end
 
 function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Cone)
-	cone_for_optimiser(joint_probability, marginals, method.optimiser)
+	maximum_entropy = cone_for_optimiser(joint_probability, marginals, method.optimiser)
+	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
 function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Gradient)
-	descent(joint_probability, marginals; iterations = method.iterations, optimiser = method.optimiser)
+	maximum_entropy = descent(joint_probability, marginals; iterations = method.iterations, optimiser = method.optimiser)
+	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
 function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Ipfp)
-	ipfp(joint_probability, marginals, iterations = method.iterations, tol = method.tol)
+	maximum_entropy = ipfp(joint_probability, marginals, iterations = method.iterations, tol = method.tol)
+	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
 """
@@ -221,7 +224,7 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 		if full_output
 			dict_results[m] = emresult
 		else
-			dict_results[m] = EMResult(emresult.entropy)
+			dict_results[m] = EMResult(emresult.entropy, method)
 		end
 	end
 
@@ -244,7 +247,7 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 end
 
 """
-	onnected_information(counts::Array{<:Integer}, orders::Vector{<:Integer}, method::AbstractMarginalMethod; precalculated_entropies = Dict{Vector{Int}, Real}()) -> Tuple{Dict{Int, Float64}, Dict{Int, Float64}}
+	connected_information(counts::Array{<:Integer}, orders::Vector{<:Integer}, method::AbstractMarginalMethod; precalculated_entropies = Dict{Vector{Int}, Real}()) -> Tuple{Dict{Int, Float64}, Dict{Int, Float64}}
 
 When called with an array of integer counts and requiring maximisation with fixed marginal distributions estimate the probability with the frequency.
 """
@@ -303,7 +306,7 @@ function _max_ent(joint_probability::Array{T}, marginal_size::S, method::Polymat
 	for k in res[4]
 		ents[k[1]]=res[2][k[2]]
     end
-	return EMFMEResult(res[1], ents)
+	return EMFMEResult(res[1], ents, method)
 end
 
 """
@@ -409,9 +412,9 @@ function _max_entropy_for_set(joint_probability::Array{<:T}, marginal_size::Set{
 			for k in si
 				ents[k[1]]=h[k[2]]
 			end
-			result[m] = EMFMEResult(val, ents)
+			result[m] = EMFMEResult(val, ents, method)
 		else
-			result[m] = EMFMEResult(val)
+			result[m] = EMFMEResult(val, method)
 		end
 	end
 	return result
