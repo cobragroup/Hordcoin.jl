@@ -131,11 +131,7 @@ function polymatroid_optim(method::PolymatroidEntropyMethod,
 	end
 
 	# ∀𝐴 ⊆ 𝒫(𝑁)
-	for A in powerset(N)
-		if length(A) > num_dimensions - 2
-			continue
-		end
-
+	for A in powerset(N, 0, num_dimensions - 2)
 		# submodularity 
 		# 𝒉(𝐴 ∪ 𝘪) + 𝒉(𝐴 ∪ 𝘫) ≥ 𝒉(𝐴 ∪ 𝘪𝘫) + 𝒉(𝐴)
 		for ij in powerset(setdiff(N, A), 2, 2)
