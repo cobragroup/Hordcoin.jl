@@ -67,7 +67,7 @@ function cone_over_probabilities(joint_probability::Array{<:AbstractFloat}, marg
 	optimize!(model)
 
 	if !is_solved_and_feasible(model)
-		@info "Model is not feasible with exponential cone formulation and given marginals"
+		@warn "Model is not feasible with exponential cone formulation and given marginals"
 	end
 	# this function uses natural logarithm, so it is need to take it in account
 	return EMResult(objective_value(model) / log(2), value.(q))
