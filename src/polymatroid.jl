@@ -45,7 +45,7 @@ function polymatroid_optim(method::PolymatroidEntropyMethod,
 	precalculated_entropies = Dict{Vector{<:Integer}, Real}(),
 	set_to_index = Dict()) where T <: Real where S <: Integer
 	model = Model(optimizer_with_attributes(
-		typeof(method.optimiser),
+		typeof(method.optimizer),
 		"eps_abs" => method.tolerance.eps_abs,
 		"eps_rel" => method.tolerance.eps_rel
 	))

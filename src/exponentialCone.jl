@@ -1,31 +1,31 @@
 # exponentialCone.jl:
 
 """
-	cone_for_optimiser(joint_probability::Array{Float64}, marginals, optimiser::SCS.Optimizer) -> EMResult
+	cone_for_optimizer(joint_probability::Array{Float64}, marginals, optimizer::SCS.Optimizer) -> EMResult
 
 Run the exponential-cone formulation using SCS to find a maximum-entropy distribution whose specified marginals match those of `joint_probability`.
 
 # Parameters
 - `joint_probability`: N‑dimensional joint probability table (nonnegative, sums ≈ 1).
 - `marginals`: Collection of index tuples (e.g. `[(1,), (2,), (1,2)]`) indicating which marginals to fix.
-- `optimiser`: An `SCS.Optimizer` instance (its type is used to build the JuMP `Model`).
+- `optimizer`: An `SCS.Optimizer` instance (its type is used to build the JuMP `Model`).
 """
-function cone_for_optimiser(joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimiser::SCS.Optimizer)::EMResult
-	cone_over_probabilities(joint_probability, marginals; model = Model(typeof(optimiser)))
+function cone_for_optimizer(joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimizer::SCS.Optimizer)::EMResult
+	cone_over_probabilities(joint_probability, marginals; model = Model(typeof(optimizer)))
 end
 
 """
-	cone_for_optimiser(joint_probability::Array{Float64}, marginals, optimiser::MosekTools.Optimizer) -> EMResult
+	cone_for_optimizer(joint_probability::Array{Float64}, marginals, optimizer::MosekTools.Optimizer) -> EMResult
 
-Same as `cone_for_optimiser` but using Mosek’s exponential-cone solver.
+Same as `cone_for_optimizer` but using Mosek’s exponential-cone solver.
 
 # Parameters
 - `joint_probability`: Joint probability table.
 - `marginals`: Tuples of dimensions to match as marginals.
-- `optimiser`: A `MosekTools.Optimizer` instance (type is used to build the `Model`).
+- `optimizer`: A `MosekTools.Optimizer` instance (type is used to build the `Model`).
 """
-function cone_for_optimiser(joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimiser::MosekTools.Optimizer)::EMResult
-	cone_over_probabilities(joint_probability, marginals; model = Model(typeof(optimiser)))
+function cone_for_optimizer(joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimizer::MosekTools.Optimizer)::EMResult
+	cone_over_probabilities(joint_probability, marginals; model = Model(typeof(optimizer)))
 end
 
 
