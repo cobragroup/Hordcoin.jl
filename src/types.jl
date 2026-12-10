@@ -78,14 +78,21 @@ Polymatroid-based entropy method that uses empirical marginal entropies, with op
 mutable struct RawPolymatroid <: PolymatroidEntropyMethod
 	mle_correction::Bool
 	zhang_yeung::Bool
+	tolerance::NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}
 	optimiser::MathOptInterface.AbstractOptimizer
 end
 
-RawPolymatroid() = RawPolymatroid(false, false, SCS.Optimizer())
-RawPolymatroid(mle_correction::Bool) = RawPolymatroid(mle_correction, false, SCS.Optimizer())
-RawPolymatroid(mle_correction::Bool, zhang_yeung::Bool) = RawPolymatroid(mle_correction, zhang_yeung, SCS.Optimizer())
+RawPolymatroid() = RawPolymatroid(false, false, (1e-4,1e-4), SCS.Optimizer())
+RawPolymatroid(tolerance::Float64) = RawPolymatroid(false, false, (tolerance,tolerance), SCS.Optimizer())
+RawPolymatroid(tolerance::Union{Tuple{Float64,Float64},NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}}) = RawPolymatroid(false, false, tolerance, SCS.Optimizer())
+RawPolymatroid(mle_correction::Bool) = RawPolymatroid(mle_correction, false, (1e-4,1e-4), SCS.Optimizer())
+RawPolymatroid(mle_correction::Bool,tolerance::Float64) = RawPolymatroid(mle_correction, false, (tolerance,tolerance), SCS.Optimizer())
+RawPolymatroid(mle_correction::Bool,tolerance::Union{Tuple{Float64,Float64},NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}}) = RawPolymatroid(mle_correction, false, tolerance, SCS.Optimizer())
+RawPolymatroid(mle_correction::Bool, zhang_yeung::Bool) = RawPolymatroid(mle_correction, zhang_yeung, (1e-4,1e-4), SCS.Optimizer())
+RawPolymatroid(mle_correction::Bool, zhang_yeung::Bool,tolerance::Float64) = RawPolymatroid(mle_correction, zhang_yeung, (tolerance,tolerance), SCS.Optimizer())
+RawPolymatroid(mle_correction::Bool, zhang_yeung::Bool,tolerance::Union{Tuple{Float64,Float64},NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}}) = RawPolymatroid(mle_correction, zhang_yeung, tolerance, SCS.Optimizer())
 Base.show(io::IO, ::MIME"text/plain", method::RawPolymatroid) =
-	print(io, "Polymatroid approximation with naïve entropy estimation\n\tMLE correction = ", method.mle_correction, "\n\tZhang–Yeung inequalities included = ", method.zhang_yeung, "\n\toptimiser = ", first(split(repr(method.optimiser), '\n')))
+	print(io, "Polymatroid approximation with naïve entropy estimation\n\tMLE correction = ", method.mle_correction, "\n\tZhang–Yeung inequalities included = ", method.zhang_yeung, "\n\tTolerance on constraints = ", method.tolerance, "\n\toptimiser = ", first(split(repr(method.optimiser), '\n')))
 Base.show(io::IO, method::RawPolymatroid) =
 	print(io, "RawPolymatroid(mle_correction = ", method.mle_correction, ", zhang_yeung = ", method.zhang_yeung, ", optimiser = ", first(split(repr(method.optimiser), '\n')), "())")
 
@@ -111,18 +118,22 @@ Polymatroid-based entropy method that uses the Grassberger entropy estimator for
 struct GPolymatroid <: PolymatroidEntropyMethod
 	zhang_yeung::Bool
 	optimiser::MathOptInterface.AbstractOptimizer
-	tolerance::Float64
+	tolerance::NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}
 	cache::GCache
 end
 
-GPolymatroid() = GPolymatroid(false, SCS.Optimizer(), 0, GCache(; init_len=2))
-GPolymatroid(zhang_yeung::Bool) = GPolymatroid(zhang_yeung, SCS.Optimizer(), 0, GCache(; init_len=2))
-GPolymatroid(tolerance::Float64) = GPolymatroid(false, SCS.Optimizer(), tolerance, GCache(; init_len=2))
-GPolymatroid(zhang_yeung::Bool, optimiser::MathOptInterface.AbstractOptimizer, tolerance::Float64) = GPolymatroid(zhang_yeung, optimiser, tolerance, GCache(; init_len=2))
-GPolymatroid(zhang_yeung::Bool, tolerance::Float64, cache::GCache) = GPolymatroid(zhang_yeung, SCS.Optimizer(), tolerance, cache)
-GPolymatroid(zhang_yeung::Bool, tolerance::Float64) = GPolymatroid(zhang_yeung, SCS.Optimizer(), tolerance, GCache(; init_len=2))
+GPolymatroid() = GPolymatroid(false, SCS.Optimizer(), (1e-4,1e-4), GCache(; init_len=2))
+GPolymatroid(zhang_yeung::Bool) = GPolymatroid(zhang_yeung, SCS.Optimizer(), 1e-4, GCache(; init_len=2))
+GPolymatroid(tolerance::Float64) = GPolymatroid(false, SCS.Optimizer(), (tolerance, tolerance), GCache(; init_len=2))
+GPolymatroid(tolerance::Union{Tuple{Float64,Float64},NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}}) = GPolymatroid(false, SCS.Optimizer(), tolerance, GCache(; init_len=2))
+GPolymatroid(zhang_yeung::Bool, optimiser::MathOptInterface.AbstractOptimizer, tolerance::Float64) = GPolymatroid(zhang_yeung, optimiser, (tolerance, tolerance), GCache(; init_len=2))
+GPolymatroid(zhang_yeung::Bool, optimiser::MathOptInterface.AbstractOptimizer, tolerance::Union{Tuple{Float64,Float64},NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}}) = GPolymatroid(zhang_yeung, optimiser, tolerance, GCache(; init_len=2))
+GPolymatroid(zhang_yeung::Bool, tolerance::Float64, cache::GCache) = GPolymatroid(zhang_yeung, SCS.Optimizer(), (tolerance, tolerance), cache)
+GPolymatroid(zhang_yeung::Bool, tolerance::Union{Tuple{Float64,Float64},NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}}, cache::GCache) = GPolymatroid(zhang_yeung, SCS.Optimizer(), tolerance, cache)
+GPolymatroid(zhang_yeung::Bool, tolerance::Float64) = GPolymatroid(zhang_yeung, SCS.Optimizer(), (tolerance, tolerance), GCache(; init_len=2))
+GPolymatroid(zhang_yeung::Bool, tolerance::Union{Tuple{Float64,Float64},NamedTuple{(:eps_abs,:eps_rel),Tuple{Float64,Float64}}}) = GPolymatroid(zhang_yeung, SCS.Optimizer(), tolerance, GCache(; init_len=2))
 Base.show(io::IO, ::MIME"text/plain", method::GPolymatroid) =
-	print(io, "Polymatroid approximation with Grassberger estimator\n\tZhang–Yeung inequalities included = ", method.zhang_yeung, "\n\tExtra relative tolerance on constraints = ", method.tolerance, "\n\toptimiser = ", first(split(repr(method.optimiser), '\n')))
+	print(io, "Polymatroid approximation with Grassberger estimator\n\tZhang–Yeung inequalities included = ", method.zhang_yeung, "\n\tTolerance on constraints = ", method.tolerance, "\n\toptimiser = ", first(split(repr(method.optimiser), '\n')))
 Base.show(io::IO, method::GPolymatroid) =
 	print(io, "GPolymatroid(zhang_yeung = ", method.zhang_yeung, ", optimiser = ", first(split(repr(method.optimiser), '\n')), "(), tolerance = ", method.tolerance, ", cache = GCache(max_len = ", method.cache.max_len, "))")
 

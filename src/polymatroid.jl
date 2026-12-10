@@ -44,8 +44,11 @@ function polymatroid_optim(method::PolymatroidEntropyMethod,
 	marginal_size::S;
 	precalculated_entropies = Dict{Vector{<:Integer}, Real}(),
 	set_to_index = Dict()) where T <: Real where S <: Integer
-
-	model = Model(typeof(method.optimiser))
+	model = Model(optimizer_with_attributes(
+		typeof(method.optimiser),
+		"eps_abs" => method.tolerance.eps_abs,
+		"eps_rel" => method.tolerance.eps_rel
+	))
 	set_silent(model)
 
 	num_dimensions = ndims(joint_probability)
@@ -110,12 +113,7 @@ function polymatroid_optim(method::PolymatroidEntropyMethod,
 				ent[m] = entropy(store[k], total, method)
 			end
 			# add associated constraints
-			if (method isa GPolymatroid && method.tolerance > 0)
-				@constraint(model, h[s_i[m]] >= (1 - method.tolerance) * ent[m])
-				@constraint(model, h[s_i[m]] <= (1 + method.tolerance) * ent[m])
-			else
-				@constraint(model, h[s_i[m]] == ent[m])
-			end
+			@constraint(model, h[s_i[m]] == ent[m])
 		end
 	end
 	ent[Int64[]] = 0
@@ -194,7 +192,16 @@ function polymatroid_optim(method::PolymatroidEntropyMethod,
 	#    throw(DomainError("Model is not feasible with method $(method) and marginal size $(marginal_size)"))
 	#end
 	if !is_solved_and_feasible(model)
-		@warn "Model is not feasible with method $(method) and marginal size $(marginal_size)"
+		numConstraints = num_constraints(model; count_variable_in_set_constraints = true)
+		numVariables = num_variables(model)
+		@warn "Model is not feasible" method termination_status(model) primal_status(model) marginal_size numVariables numConstraints
+	else
+		violations = primal_feasibility_report(model)
+		if length(violations)>0
+			numConstraints = num_constraints(model; count_variable_in_set_constraints = true)
+			numVariables = num_variables(model)
+			@warn "Found $(length(violations)) violations." method marginal_size numConstraints numVariables findmax(violations)
+		end
 	end
 	return objective_value(model), value.(h), ent, s_i
 
