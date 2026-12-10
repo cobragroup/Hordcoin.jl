@@ -66,7 +66,7 @@ When called with a MarginalMethod fixes **all** marginals of order `marginal_siz
 - `marginal_size::Int`: Order of the marginals to hold fixed. For example, `2` fixes every pairwise marginal.
 - `method::AbstractMarginalMethod = Ipfp()`:
 	- `Cone([optimizer])`: entropy maximization via exponential cone programming, by default with SCS optimizer.
-	- `Gradient(iterations, optimiser)`: gradient-based approach, the default number of iterations is 10m the default optimiser is SCS.
+	- `Gradient(iterations, optimizer)`: gradient-based approach, the default number of iterations is 10m the default optimizer is SCS.
 	- `Ipfp([iterations, tol])`: Iterative proportional fitting, the default maximum number of iterations is 1000, the deafault tollerance is 1e-10.
 
 # Returns
@@ -138,12 +138,12 @@ function maximise_entropy(counts::Array{<:Integer}, marginal_size::S, method::Ab
 end
 
 function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Cone)
-	maximum_entropy = cone_for_optimiser(joint_probability, marginals, method.optimiser)
+	maximum_entropy = cone_for_optimizer(joint_probability, marginals, method.optimizer)
 	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
 function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Gradient)
-	maximum_entropy = descent(joint_probability, marginals; iterations = method.iterations, optimiser = method.optimiser)
+	maximum_entropy = descent(joint_probability, marginals; iterations = method.iterations, optimizer = method.optimizer)
 	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
@@ -179,8 +179,8 @@ When called with a MarginalMethod fixes **all** marginals of order `marginal_siz
 # Arguments
 - `joint_probability::Array{<:Real}`: N-dimensional probability table summing to ~1.
 - `method = Ipfp()`: Optimisation strategy used inside repeated `maximise_entropy` calls. Can be one of:
-	- `Cone(optimiser = SCS.Optimizer())`: entropy maximization via exponential cone programming, by default with SCS optimizer.
-	- `Gradient(iterations, optimiser = SCS.Optimizer())`: gradient-based approach, the default number of iterations is 10m the default optimiser is SCS.
+	- `Cone(optimizer = SCS.Optimizer())`: entropy maximization via exponential cone programming, by default with SCS optimizer.
+	- `Gradient(iterations, optimizer = SCS.Optimizer())`: gradient-based approach, the default number of iterations is 10m the default optimizer is SCS.
 	- `Ipfp([iterations, tol])`: Iterative proportional fitting, the default maximum number of iterations is 1000, the deafault tollerance is 1e-10.
 
 # Keywords
@@ -270,8 +270,8 @@ When called with an EntropyMethod fixes the marginal distribution entropies for 
 # Arguments
 - `marginal_size::Int`: Order of marginals up to which the **entropy** is kept fixed. For example, `2` fixes the entropy of 1D and 2D marginals.
 - `method::AbstractEntropyMethod = RawPolymatroid()`:
-	- `RawPolymatroid([mle_correction, zhang_yeung, optimiser])`: Polymatroid optimisation with naive estimate of marginal entropies. Optionally include MLE correction and Zhang–Yeung inequalities. The optimiser can be an instance of "SCS" or "Mosek".
-	- `GPolymatroid([zhang_yeung, optimiser, tolerance])`: Polymatroid optimisation with Grassberger entropy estimator. Optionally include Zhang–Yeung inequalities. The optimiser can be an instance of "SCS" or "Mosek". The tolerance is a relaxation of the constraints to help convergence, can lead to negative CI.
+	- `RawPolymatroid([mle_correction, zhang_yeung, optimizer])`: Polymatroid optimisation with naive estimate of marginal entropies. Optionally include MLE correction and Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek".
+	- `GPolymatroid([zhang_yeung, optimizer, tolerance])`: Polymatroid optimisation with Grassberger entropy estimator. Optionally include Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek". The tolerance is a relaxation of the constraints to help convergence, can lead to negative CI.
 
 # Throws
 - `DomainError` if `marginal_size > ndims(joint_probability)` or `marginal_size < 1`.
@@ -328,8 +328,8 @@ When called with an EntropyMethod fixes the marginal distribution entropies for 
 
 # Arguments
 - `method::AbstractEntropyMethod = RawPolymatroid()`:
-	- `RawPolymatroid([mle_correction, zhang_yeung, optimiser])`: Polymatroid optimisation with naive estimate of marginal entropies. Optionally include MLE correction and Zhang–Yeung inequalities. The optimiser can be an instance of "SCS" or "Mosek".
-	- `GPolymatroid([zhang_yeung, optimiser, tolerance])`: Polymatroid optimisation with Grassberger entropy estimator. Optionally include Zhang–Yeung inequalities. The optimiser can be an instance of "SCS" or "Mosek". The tolerance is a relaxation of the constraints to help convergence, can lead to negative CI.
+	- `RawPolymatroid([mle_correction, zhang_yeung, optimizer])`: Polymatroid optimisation with naive estimate of marginal entropies. Optionally include MLE correction and Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek".
+	- `GPolymatroid([zhang_yeung, optimizer, tolerance])`: Polymatroid optimisation with Grassberger entropy estimator. Optionally include Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek". The tolerance is a relaxation of the constraints to help convergence, can lead to negative CI.
 
 # Keywords
 - `precalculated_entropies::Dict = Dict{Vector{Int}, Real}()`: Optional cache to speed up repeated entropy evaluations. Entropies should be computed using log2. See also: `precompute_entropies()`.

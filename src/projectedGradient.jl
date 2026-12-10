@@ -44,21 +44,21 @@ function project_to_constraints(data, joint_probability::Array{<:AbstractFloat},
 end
 
 """
-	project_with_model(data, joint_probability::Array{Float64}, marginals, optimiser::SCS.Optimizer) -> Vector{Float64}
+	project_with_model(data, joint_probability::Array{Float64}, marginals, optimizer::SCS.Optimizer) -> Vector{Float64}
 
 Shorthand to call `project_to_constraints` using SCS.
 """
-function project_with_model(data, joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimiser::SCS.Optimizer)::Array{Float64}
-	project_to_constraints(data, joint_probability, marginals; model = Model(typeof(optimiser)))
+function project_with_model(data, joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimizer::SCS.Optimizer)::Array{Float64}
+	project_to_constraints(data, joint_probability, marginals; model = Model(typeof(optimizer)))
 end
 
 """
-	project_with_model(data, joint_probability::Array{Float64}, marginals, optimiser::MosekTools.Optimizer) -> Vector{Float64}
+	project_with_model(data, joint_probability::Array{Float64}, marginals, optimizer::MosekTools.Optimizer) -> Vector{Float64}
 
 Shorthand to call `project_to_constraints` using Mosek.
 """
-function project_with_model(data, joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimiser::MosekTools.Optimizer)::Array{Float64}
-	project_to_constraints(data, joint_probability, marginals; model = Model(typeof(optimiser)))
+function project_with_model(data, joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimizer::MosekTools.Optimizer)::Array{Float64}
+	project_to_constraints(data, joint_probability, marginals; model = Model(typeof(optimizer)))
 end
 
 
@@ -77,7 +77,7 @@ function partial_der_entropy(x::T; default = 10) where {T <: Real}
 end
 
 """
-	descent(data, marginals; iterations=1000, optimiser) -> EMResult
+	descent(data, marginals; iterations=1000, optimizer) -> EMResult
 
 Projected‑gradient routine for **maximum entropy** with fixed marginals.
 Performs gradient ascent on entropy, followed by a projection onto the marginal‑matching set via `project_with_model`.
@@ -85,11 +85,11 @@ Performs gradient ascent on entropy, followed by a projection onto the marginal�
 - `data`: Initial joint table (Array). Also defines the target marginals.
 - `marginals`: Collection of index tuples specifying which marginals to enforce.
 - `iterations`: Number of gradient–projection steps.
-- `optimiser`: Optimizer instance used inside the projection (e.g., `SCS.Optimizer()` or `MosekTools.Optimizer()`).
+- `optimizer`: Optimizer instance used inside the projection (e.g., `SCS.Optimizer()` or `MosekTools.Optimizer()`).
 
 Returns an `EMResult` with the fitted distribution.
 """
-function descent(data, marginals::Vector{Tuple}; iterations = 1000, optimiser::MathOptInterface.AbstractOptimizer)::EMResult
+function descent(data, marginals::Vector{Tuple}; iterations = 1000, optimizer::MathOptInterface.AbstractOptimizer)::EMResult
 	step = 0.01
 	flat = vec(data)
 
@@ -99,7 +99,7 @@ function descent(data, marginals::Vector{Tuple}; iterations = 1000, optimiser::M
 	@showprogress for _ in 1:iterations
 		flat += step * partial_der_entropy.(flat; default = def)
 		flat[flat.<0] .= 0
-		flat = project_with_model(flat, data, marginals, optimiser)
+		flat = project_with_model(flat, data, marginals, optimizer)
 	end
 
 	return EMResult(reshape(flat, size(data)))
