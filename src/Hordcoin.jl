@@ -130,19 +130,26 @@ end
 When called with an array of integer counts and requiring maximisation with fixed marginal distributions estimate the probability with the frequency.
 """
 function maximise_entropy(counts::Array{<:Integer}, marginal_size::S, method::AbstractMarginalMethod)::EMResult where S<:Integer
-	return maximise_entropy(counts./sum(counts), marginal_size, method)
+	total = sum(counts)
+	if total < 5*length(counts)
+		@warn "Total counts ($total) is less than 5 times the number of elements ($(length(counts))) in the joint distribution. This may lead to poor estimates of the maximum entropy distribution."
+	end
+	return maximise_entropy(counts./total, marginal_size, method)
 end
 
 function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Cone)
-	cone_for_optimiser(joint_probability, marginals, method.optimiser)
+	maximum_entropy = cone_for_optimiser(joint_probability, marginals, method.optimiser)
+	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
 function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Gradient)
-	descent(joint_probability, marginals; iterations = method.iterations, optimiser = method.optimiser)
+	maximum_entropy = descent(joint_probability, marginals; iterations = method.iterations, optimiser = method.optimiser)
+	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
 function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Ipfp)
-	ipfp(joint_probability, marginals, iterations = method.iterations, tol = method.tol)
+	maximum_entropy = ipfp(joint_probability, marginals, iterations = method.iterations, tol = method.tol)
+	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
 """
@@ -221,7 +228,7 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 		if full_output
 			dict_results[m] = emresult
 		else
-			dict_results[m] = EMResult(emresult.entropy)
+			dict_results[m] = EMResult(emresult.entropy, method)
 		end
 	end
 
@@ -229,6 +236,9 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 
 	for m in orders
 		ret_dict[m] = dict_results[m-1].entropy - dict_results[m].entropy
+		if ret_dict[m] < 0
+			@warn "Connected information at order $m is negative: $(ret_dict[m])"
+		end
 	end
 
 	return ret_dict, dict_results
@@ -244,7 +254,7 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 end
 
 """
-	onnected_information(counts::Array{<:Integer}, orders::Vector{<:Integer}, method::AbstractMarginalMethod; precalculated_entropies = Dict{Vector{Int}, Real}()) -> Tuple{Dict{Int, Float64}, Dict{Int, Float64}}
+	connected_information(counts::Array{<:Integer}, orders::Vector{<:Integer}, method::AbstractMarginalMethod; precalculated_entropies = Dict{Vector{Int}, Real}()) -> Tuple{Dict{Int, Float64}, Dict{Int, Float64}}
 
 When called with an array of integer counts and requiring maximisation with fixed marginal distributions estimate the probability with the frequency.
 """
@@ -283,6 +293,11 @@ function maximise_entropy(
 		end # better failing soon with a better error message
 		!isapprox(sum(joint_probability), 1) &&
 			throw(DomainError("Joint probability has to sum to 1"))
+	else
+		total = sum(joint_probability)
+		if total < 5*length(joint_probability)
+			@warn "Total counts ($total) is less than 5 times the number of elements ($(length(joint_probability))) in the joint distribution. This may lead to poor estimates of the maximum entropy distribution."
+		end
 	end
 
 	return _max_ent(joint_probability, marginal_size, method; precalculated_entropies)
@@ -303,7 +318,7 @@ function _max_ent(joint_probability::Array{T}, marginal_size::S, method::Polymat
 	for k in res[4]
 		ents[k[1]]=res[2][k[2]]
     end
-	return EMFMEResult(res[1], ents)
+	return EMFMEResult(res[1], ents, method)
 end
 
 """
@@ -331,6 +346,11 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 		end # better failing soon with a better error message
 		!isapprox(sum(joint_probability), 1) &&
 			throw(DomainError("Joint probability has to sum to 1"))
+	else
+		total = sum(joint_probability)
+		if total < 5*length(joint_probability)
+			@warn "Total counts ($total) is less than 5 times the number of elements ($(length(joint_probability))) in the joint distribution. This may lead to poor estimates of the connected information."
+		end
 	end
 	sort!(orders)
 
@@ -356,6 +376,9 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 			continue
 		end
 		ret_dict[m] = dict_results[m-1].entropy - dict_results[m].entropy
+		if ret_dict[m] < 0
+			@warn "Connected information at order $m is negative: $(ret_dict[m])"
+		end
 	end
 
 	return ret_dict, dict_results
@@ -409,9 +432,9 @@ function _max_entropy_for_set(joint_probability::Array{<:T}, marginal_size::Set{
 			for k in si
 				ents[k[1]]=h[k[2]]
 			end
-			result[m] = EMFMEResult(val, ents)
+			result[m] = EMFMEResult(val, ents, method)
 		else
-			result[m] = EMFMEResult(val)
+			result[m] = EMFMEResult(val, method)
 		end
 	end
 	return result
