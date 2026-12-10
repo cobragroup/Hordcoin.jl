@@ -75,7 +75,7 @@ function polymatroid_optim(method::PolymatroidEntropyMethod,
 	get_key(s::Int64) = (i+1 for i ∈ 0:num_dimensions-1 if (s>>i)&1==1)
 
 	available=Int64[0]
-	total = Int(sum(joint_probability))
+	total = round(Int,sum(joint_probability))
 	if isa(method, RawPolymatroid)
 		if isa(joint_probability, Array{<:Integer})
 			store=Dict{Int64, Array{Float64}}(0=>joint_probability./total)
