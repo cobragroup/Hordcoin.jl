@@ -72,14 +72,14 @@ p2[3, 3, 1] = 0.013
 p2[3, 3, 2] = 0.027
 p2[3, 3, 3] = 0
 
-# Showing, that maximising entropy of small distribution when fixing marginal entropies gives
-# almost the same result as maximising entropy when fixing marginal distributions
+# Showing, that maximizing entropy of small distribution when fixing marginal entropies gives
+# almost the same result as maximizing entropy when fixing marginal distributions
 
 for j in 1:3
 	println("marginal size ", j)
 	@show distribution_entropy(p2.data)
 	println("Marginal distribution")
-	@show distribution_entropy(maximise_entropy(p2.data, j, method = Cone()).joined_probability)
+	@show distribution_entropy(maximize_entropy(p2.data, j, method = Cone()).joined_probability)
 	println("Fixed entropies")
 	@show max_ent_fixed_ent(p2.data, j, RawPolymatroid())
 end

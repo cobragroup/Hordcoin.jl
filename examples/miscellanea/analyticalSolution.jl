@@ -42,7 +42,7 @@ maxim = sum(distribution_entropy.([p1, p2, p3])) - mutual_information(p23) - mut
 println("Analytical: ", maxim)
 
 try
-	println("Mosek: ", maximise_entropy(p.data, 2, method = Cone(MosekTools.Optimizer())).entropy)
+	println("Mosek: ", maximize_entropy(p.data, 2, method = Cone(MosekTools.Optimizer())).entropy)
 catch e
 	if isa(e, Mosek.MosekError)
 		println("Missing Mosek license.")
@@ -50,8 +50,8 @@ catch e
 		throw(e)
 	end
 end
-println("Ipfp: ", maximise_entropy(p.data, 2, method = Ipfp(10)).entropy)
+println("Ipfp: ", maximize_entropy(p.data, 2, method = Ipfp(10)).entropy)
 
-println("Gradient: ", maximise_entropy(p.data, 2, method = Gradient(10)).entropy)
+println("Gradient: ", maximize_entropy(p.data, 2, method = Gradient(10)).entropy)
 
-println("SCS: ", maximise_entropy(p.data, 2, method = Cone(SCS.Optimizer())).entropy)
+println("SCS: ", maximize_entropy(p.data, 2, method = Cone(SCS.Optimizer())).entropy)

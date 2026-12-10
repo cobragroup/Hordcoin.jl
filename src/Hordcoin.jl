@@ -22,7 +22,7 @@ export RawPolymatroid
 export GPolymatroid
 export GCache
 
-export maximise_entropy
+export maximize_entropy
 export connected_information
 
 export distribution_entropy
@@ -43,22 +43,22 @@ include("polymatroid.jl")
 
 
 """
-	maximise_entropy(joint_probability::Array{<:Real}, marginal_size::S, method::AbstractMaximizationMethod) -> EMResult where S<:Integer
+	maximize_entropy(joint_probability::Array{<:Real}, marginal_size::S, method::AbstractMaximizationMethod) -> EMResult where S<:Integer
 
 Find the maximum-entropy distribution whose marginals of size `marginal_size` match those of `joint_probability`.
 
 # Arguments
 - `joint_probability::Array{<:Real}`: N-dimensional probability table (array) whose elements (non-negative) sum to ≈ 1 or an N-dimensional table of counts.
 - `marginal_size::Int`: Order of the marginals of the constraint.
-- `method::AbstractMaximizationMethod`: The method used for the maximisation.
+- `method::AbstractMaximizationMethod`: The method used for the maximization.
 
 # Returns
 - `EResult`: A result object holding the maximum **entropy** and more information about the maximally entropic distribution.
 """
-function maximise_entropy end
+function maximize_entropy end
 
 """
-	maximise_entropy(joint_probability::Array{<:AbstractFloat}, marginal_size::S, method::AbstractMarginalMethod) where S<:Integer -> EMResult
+	maximize_entropy(joint_probability::Array{<:AbstractFloat}, marginal_size::S, method::AbstractMarginalMethod) where S<:Integer -> EMResult
 
 When called with a MarginalMethod fixes **all** marginals of order `marginal_size` and maximizes Shannon entropy over the feasible set.
 
@@ -86,18 +86,18 @@ julia> x = [0.1 0.4; 0.4 0.1]
 	0.1  0.4
 	0.4  0.1
 
-julia> maximise_entropy(x, 2)
+julia> maximize_entropy(x, 2)
 Entropy: 1.7219280948873623
 Distribution:
 [0.1 0.4; 0.4 0.1]
 
-julia> maximise_entropy(x, 1, Ipfp())
+julia> maximize_entropy(x, 1, Ipfp())
 Entropy: 2.0
 Distribution:
 [0.25 0.25; 0.25 0.25]
 ```
 """
-function maximise_entropy(joint_probability::Array{<:AbstractFloat}, marginal_size::S, method::AbstractMarginalMethod)::EMResult where S<:Integer
+function maximize_entropy(joint_probability::Array{<:AbstractFloat}, marginal_size::S, method::AbstractMarginalMethod)::EMResult where S<:Integer
 
 	marginal_size > ndims(joint_probability) &&
 		throw(DomainError("Marginal size cannot be greater than number of dimensions of joint probability"))
@@ -112,42 +112,42 @@ function maximise_entropy(joint_probability::Array{<:AbstractFloat}, marginal_si
 
 	marginals = permutations_of_length(marginal_size, ndims(joint_probability))
 
-	return maximise_method(joint_probability, marginals, method)
+	return maximize_method(joint_probability, marginals, method)
 end
 
 """
-	maximise_entropy(joint_probability::Array{<:AbstractFloat}, marginal_size::S) where S<:Integer -> EMResult
+	maximize_entropy(joint_probability::Array{<:AbstractFloat}, marginal_size::S) where S<:Integer -> EMResult
 
 When called with an array of floats assume fixed marginal distributions and defaults to the Ipfp method.
 """
-function maximise_entropy(joint_probability::Array{<:AbstractFloat}, marginal_size::S)::EMResult where S<:Integer
-	return maximise_entropy(joint_probability, marginal_size, Ipfp())
+function maximize_entropy(joint_probability::Array{<:AbstractFloat}, marginal_size::S)::EMResult where S<:Integer
+	return maximize_entropy(joint_probability, marginal_size, Ipfp())
 end
 
 """
-	maximise_entropy(counts::Array{<:Integer}, marginal_size::S, method::AbstractMarginalMethod) where S<:Integer -> EMResult
+	maximize_entropy(counts::Array{<:Integer}, marginal_size::S, method::AbstractMarginalMethod) where S<:Integer -> EMResult
 
-When called with an array of integer counts and requiring maximisation with fixed marginal distributions estimate the probability with the frequency.
+When called with an array of integer counts and requiring maximization with fixed marginal distributions estimate the probability with the frequency.
 """
-function maximise_entropy(counts::Array{<:Integer}, marginal_size::S, method::AbstractMarginalMethod)::EMResult where S<:Integer
+function maximize_entropy(counts::Array{<:Integer}, marginal_size::S, method::AbstractMarginalMethod)::EMResult where S<:Integer
 	total = sum(counts)
 	if total < 5*length(counts)
 		@warn "Total counts ($total) is less than 5 times the number of elements ($(length(counts))) in the joint distribution. This may lead to poor estimates of the maximum entropy distribution."
 	end
-	return maximise_entropy(counts./total, marginal_size, method)
+	return maximize_entropy(counts./total, marginal_size, method)
 end
 
-function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Cone)
+function maximize_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Cone)
 	maximum_entropy = cone_for_optimizer(joint_probability, marginals, method.optimizer)
 	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
-function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Gradient)
+function maximize_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Gradient)
 	maximum_entropy = descent(joint_probability, marginals; iterations = method.iterations, optimizer = method.optimizer)
 	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
 
-function maximise_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Ipfp)
+function maximize_method(joint_probability::Array{<:AbstractFloat}, marginals, method::Ipfp)
 	maximum_entropy = ipfp(joint_probability, marginals, iterations = method.iterations, tol = method.tol)
 	return EMResult(maximum_entropy.entropy, maximum_entropy.joint_probability, method)
 end
@@ -160,7 +160,7 @@ Compute connected information for **multiple orders** efficiently evaluating the
 # Arguments
 - `joint_probability::Array{<:Real}`: N-dimensional probability table (array) whose elements (non-negative) sum to ≈ 1 or an N-dimensional table of counts.
 - `orders`: Integer or vector of Integers. Order of the CI to compute. Values must satisfy `2 ≤ orders[i] ≤ ndims(joint_probability)`.
-- `method::AbstractMaximizationMethod`: The method used for the maximisation.
+- `method::AbstractMaximizationMethod`: The method used for the maximization.
 
 # Keywords
 - `precalculated_entropies`: A dictionary of precalculated entropies used only by AbstractEntropyMethods.
@@ -178,7 +178,7 @@ When called with a MarginalMethod fixes **all** marginals of order `marginal_siz
 
 # Arguments
 - `joint_probability::Array{<:Real}`: N-dimensional probability table summing to ~1.
-- `method = Ipfp()`: Optimisation strategy used inside repeated `maximise_entropy` calls. Can be one of:
+- `method = Ipfp()`: Optimization strategy used inside repeated `maximize_entropy` calls. Can be one of:
 	- `Cone(optimizer = SCS.Optimizer())`: entropy maximization via exponential cone programming, by default with SCS optimizer.
 	- `Gradient(iterations, optimizer = SCS.Optimizer())`: gradient-based approach, the default number of iterations is 10m the default optimizer is SCS.
 	- `Ipfp([iterations, tol])`: Iterative proportional fitting, the default maximum number of iterations is 1000, the deafault tollerance is 1e-10.
@@ -224,7 +224,7 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 	dict_results = Dict{Int, EMResult}()
 
 	for m in set_marginals
-		emresult = maximise_entropy(joint_probability, m, method)
+		emresult = maximize_entropy(joint_probability, m, method)
 		if full_output
 			dict_results[m] = emresult
 		else
@@ -256,28 +256,28 @@ end
 """
 	connected_information(counts::Array{<:Integer}, orders::Vector{<:Integer}, method::AbstractMarginalMethod; precalculated_entropies = Dict{Vector{Int}, Real}()) -> Tuple{Dict{Int, Float64}, Dict{Int, Float64}}
 
-When called with an array of integer counts and requiring maximisation with fixed marginal distributions estimate the probability with the frequency.
+When called with an array of integer counts and requiring maximization with fixed marginal distributions estimate the probability with the frequency.
 """
 function connected_information(counts::Array{<:Integer}, orders::Vector{<:Integer}, method::AbstractMarginalMethod; precalculated_entropies = Dict{Vector{Int}, Real}(), full_output::Bool=false)::Tuple{Dict{Int, Float64}, Dict{Int, EMResult}}
 	connected_information(counts ./ sum(counts), orders, method; full_output)
 end
 
 """
-	maximise_entropy(joint_probability::Array{<:Real}, marginal_size::S, method::AbstractEntropyMethod; precalculated_entropies = Dict{Vector{Integer}, Real}()) where S<:Integer -> EResult
+	maximize_entropy(joint_probability::Array{<:Real}, marginal_size::S, method::AbstractEntropyMethod; precalculated_entropies = Dict{Vector{Integer}, Real}()) where S<:Integer -> EResult
 
-When called with an EntropyMethod fixes the marginal distribution entropies for all marginals up to order `marginal_size` and maximises the probability of the distribution.
+When called with an EntropyMethod fixes the marginal distribution entropies for all marginals up to order `marginal_size` and maximizes the probability of the distribution.
 
 # Arguments
 - `marginal_size::Int`: Order of marginals up to which the **entropy** is kept fixed. For example, `2` fixes the entropy of 1D and 2D marginals.
 - `method::AbstractEntropyMethod = RawPolymatroid()`:
-	- `RawPolymatroid([mle_correction, zhang_yeung, optimizer])`: Polymatroid optimisation with naive estimate of marginal entropies. Optionally include MLE correction and Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek".
-	- `GPolymatroid([zhang_yeung, optimizer, tolerance])`: Polymatroid optimisation with Grassberger entropy estimator. Optionally include Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek". The tolerance is a relaxation of the constraints to help convergence, can lead to negative CI.
+	- `RawPolymatroid([mle_correction, zhang_yeung, optimizer])`: Polymatroid optimization with naive estimate of marginal entropies. Optionally include MLE correction and Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek".
+	- `GPolymatroid([zhang_yeung, optimizer, tolerance])`: Polymatroid optimization with Grassberger entropy estimator. Optionally include Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek". The tolerance is a relaxation of the constraints to help convergence, can lead to negative CI.
 
 # Throws
 - `DomainError` if `marginal_size > ndims(joint_probability)` or `marginal_size < 1`.
 - `DomainError` if `sum(joint_probability)` is not approximately `1` when using floats.
 """
-function maximise_entropy(
+function maximize_entropy(
 	joint_probability::Array{<:Real},
 	marginal_size::S,
 	method::AbstractEntropyMethod;
@@ -289,7 +289,7 @@ function maximise_entropy(
 
 	if joint_probability isa Array{<:AbstractFloat}
 		if ! (method isa RawPolymatroid)
-			throw(DomainError("Method must be RawPolymatroid for fixed entropy maximisation and normalized distribution."))
+			throw(DomainError("Method must be RawPolymatroid for fixed entropy maximization and normalized distribution."))
 		end # better failing soon with a better error message
 		!isapprox(sum(joint_probability), 1) &&
 			throw(DomainError("Joint probability has to sum to 1"))
@@ -304,12 +304,12 @@ function maximise_entropy(
 end
 
 """
-	maximise_entropy(counts::Array{<:Integer}, marginal_size::S; precalculated_entropies = Dict{Vector{Integer}, Real}()) where S<:Integer -> EMFMEResult
+	maximize_entropy(counts::Array{<:Integer}, marginal_size::S; precalculated_entropies = Dict{Vector{Integer}, Real}()) where S<:Integer -> EMFMEResult
 
 When called with an array of integers assume fixed marginal distributions entropies and defaults to the RawPolymatroid method.
 """
-function maximise_entropy(counts::Array{<:Integer}, marginal_size::S; precalculated_entropies = Dict{Vector{Integer}, Real}())::EMFMEResult where S<:Integer
-	return maximise_entropy(counts, marginal_size, RawPolymatroid(); precalculated_entropies = precalculated_entropies)
+function maximize_entropy(counts::Array{<:Integer}, marginal_size::S; precalculated_entropies = Dict{Vector{Integer}, Real}())::EMFMEResult where S<:Integer
+	return maximize_entropy(counts, marginal_size, RawPolymatroid(); precalculated_entropies = precalculated_entropies)
 end
 
 function _max_ent(joint_probability::Array{T}, marginal_size::S, method::PolymatroidEntropyMethod;precalculated_entropies = Dict{Vector{Integer}, Real}())::EMFMEResult where {T<:Real} where S<:Integer
@@ -324,12 +324,12 @@ end
 """
 	connected_information(joint_probability::Array{T}, orders::Vector{<:Integer}, method::AbstractEntropyMethod; precalculated_entropies = Dict{Vector{Integer}, Real}(), full_output::Bool=false) where T <: Real -> Tuple{Dict{Int, Float64}, Dict{Int, EResult}}
 
-When called with an EntropyMethod fixes the marginal distribution entropies for all marginals up to order `marginal_size` and maximises the probability of the distribution. When used with polymatroid-based methods reuses cached entropies across orders.
+When called with an EntropyMethod fixes the marginal distribution entropies for all marginals up to order `marginal_size` and maximizes the probability of the distribution. When used with polymatroid-based methods reuses cached entropies across orders.
 
 # Arguments
 - `method::AbstractEntropyMethod = RawPolymatroid()`:
-	- `RawPolymatroid([mle_correction, zhang_yeung, optimizer])`: Polymatroid optimisation with naive estimate of marginal entropies. Optionally include MLE correction and Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek".
-	- `GPolymatroid([zhang_yeung, optimizer, tolerance])`: Polymatroid optimisation with Grassberger entropy estimator. Optionally include Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek". The tolerance is a relaxation of the constraints to help convergence, can lead to negative CI.
+	- `RawPolymatroid([mle_correction, zhang_yeung, optimizer])`: Polymatroid optimization with naive estimate of marginal entropies. Optionally include MLE correction and Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek".
+	- `GPolymatroid([zhang_yeung, optimizer, tolerance])`: Polymatroid optimization with Grassberger entropy estimator. Optionally include Zhang–Yeung inequalities. The optimizer can be an instance of "SCS" or "Mosek". The tolerance is a relaxation of the constraints to help convergence, can lead to negative CI.
 
 # Keywords
 - `precalculated_entropies::Dict = Dict{Vector{Int}, Real}()`: Optional cache to speed up repeated entropy evaluations. Entropies should be computed using log2. See also: `precompute_entropies()`.
@@ -342,7 +342,7 @@ If a required entropy is `NaN` for some order, a warning is printed and `NaN` is
 function connected_information(joint_probability::Array{T}, orders::Vector{<:Integer}, method::AbstractEntropyMethod; precalculated_entropies = Dict{Vector{Integer}, Real}(), full_output::Bool=false)::Tuple{Dict{Int, Float64}, Dict{Int, EResult}} where T <: Real
 	if joint_probability isa Array{<:AbstractFloat}
 		if ! (method isa RawPolymatroid)
-			throw(DomainError("Method must be RawPolymatroid for fixed entropy maximisation and normalized joint distribution."))
+			throw(DomainError("Method must be RawPolymatroid for fixed entropy maximization and normalized joint distribution."))
 		end # better failing soon with a better error message
 		!isapprox(sum(joint_probability), 1) &&
 			throw(DomainError("Joint probability has to sum to 1"))

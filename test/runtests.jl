@@ -38,7 +38,7 @@ using Test
 	analytical = 2.811278124459133
 
 	@testset "Method $m analytical solution entropy" for m in methods_an
-		result = maximise_entropy(da, 2, m)
+		result = maximize_entropy(da, 2, m)
 		@test isapprox(result.entropy, analytical; atol)
 	end
 	
@@ -51,9 +51,9 @@ using Test
 	methods_xor = [Cone(), Ipfp(10), Gradient(100)]
 
 	@testset "Method $m XOR entropy" for m in methods_xor
-		result1 = maximise_entropy(dx, 1, m)
-		result2 = maximise_entropy(dx, 2, m)
-		result3 = maximise_entropy(dx, 3, m)
+		result1 = maximize_entropy(dx, 1, m)
+		result2 = maximize_entropy(dx, 2, m)
+		result3 = maximize_entropy(dx, 3, m)
 		@test isapprox(result1.entropy, 3; atol)
 		@test isapprox(result2.entropy, 3; atol)
 		@test isapprox(result3.entropy, 2; atol)
@@ -70,9 +70,9 @@ using Test
 	end
 
 	@testset "Method $m XOR entropy" for m in methods_xor
-		result1 = maximise_entropy(ax, 1, m)
-		result2 = maximise_entropy(ax, 2, m)
-		result3 = maximise_entropy(ax, 3, m)
+		result1 = maximize_entropy(ax, 1, m)
+		result2 = maximize_entropy(ax, 2, m)
+		result3 = maximize_entropy(ax, 3, m)
 		@test isapprox(result1.entropy, 3; atol)
 		@test isapprox(result2.entropy, 3; atol)
 		@test isapprox(result3.entropy, 2; atol)
@@ -95,9 +95,9 @@ using Test
 	methods_xor2 = [RawPolymatroid(),]
 
 	@testset "Method $m XOR entropy" for m in methods_xor2
-		result1 = maximise_entropy(dx, 1, m)
-		result2 = maximise_entropy(dx, 2, m)
-		result3 = maximise_entropy(dx, 3, m)
+		result1 = maximize_entropy(dx, 1, m)
+		result2 = maximize_entropy(dx, 2, m)
+		result3 = maximize_entropy(dx, 3, m)
 		@test isapprox(result1.entropy, 3; atol=etol)
 		@test isapprox(result2.entropy, 3; atol=etol)
 		@test isapprox(result3.entropy, 2; atol=etol)
@@ -115,9 +115,9 @@ using Test
 
 	methods_xor3 = [RawPolymatroid(true), GPolymatroid()]
 	@testset "Method $m XOR entropy" for m in methods_xor3
-		result1 = maximise_entropy(ax, 1, m)
-		result2 = maximise_entropy(ax, 2, m)
-		result3 = maximise_entropy(ax, 3, m)
+		result1 = maximize_entropy(ax, 1, m)
+		result2 = maximize_entropy(ax, 2, m)
+		result3 = maximize_entropy(ax, 3, m)
 		@test isapprox(result1.entropy, 3, atol=etol)
 		@test isapprox(result2.entropy, 3, atol=etol)
 		@test isapprox(result3.entropy, 2, atol=etol)
@@ -135,14 +135,14 @@ using Test
 		@test isapprox(result_dic[2][3].entropy, 2, atol=etol)
 	end
 	@testset "Specific GPolymatroid" begin
-		@test maximise_entropy(bx, 1, GPolymatroid()) isa EMFMEResult
+		@test maximize_entropy(bx, 1, GPolymatroid()) isa EMFMEResult
 		cx=[0; 0;; 0; 0;;; 0; 0;; 0; 0]
-		@test_throws ArgumentError maximise_entropy(cx, 1, GPolymatroid())
+		@test_throws ArgumentError maximize_entropy(cx, 1, GPolymatroid())
 
 
-		result1 = maximise_entropy(ax, 1, GPolymatroid(0.05))
-		result2 = maximise_entropy(ax, 2, GPolymatroid(0.05))
-		result3 = maximise_entropy(ax, 3, GPolymatroid(0.05))
+		result1 = maximize_entropy(ax, 1, GPolymatroid(0.05))
+		result2 = maximize_entropy(ax, 2, GPolymatroid(0.05))
+		result3 = maximize_entropy(ax, 3, GPolymatroid(0.05))
 		@test isapprox(result1.entropy, 3, atol=etol*20)
 		@test isapprox(result2.entropy, 3, atol=etol*20)
 		@test isapprox(result3.entropy, 2, atol=etol*20)
@@ -158,10 +158,10 @@ using Test
 	end
 	
 	@testset "Test DomainError" begin
-		@test_throws DomainError maximise_entropy(dx./2, 1, RawPolymatroid())
+		@test_throws DomainError maximize_entropy(dx./2, 1, RawPolymatroid())
 		@test_throws DomainError connected_information(dx, 2, GPolymatroid())
 		@test_throws DomainError connected_information(dx./2, 2, RawPolymatroid())
-		@test_throws DomainError maximise_entropy(dx, 1, GPolymatroid())
+		@test_throws DomainError maximize_entropy(dx, 1, GPolymatroid())
 	end
 
 	@testset "Test Zhang-Yeung" begin
@@ -176,8 +176,8 @@ using Test
 	end
 
 	@testset "Test defaults" begin
-		@test maximise_entropy(dx, 1) isa EMResult
-		@test maximise_entropy(ax, 1) isa EMFMEResult
+		@test maximize_entropy(dx, 1) isa EMResult
+		@test maximize_entropy(ax, 1) isa EMFMEResult
 		@test !isapprox(connected_information(ax, 3)[1][3], 1; atol=1e-5)
 		@test isapprox(connected_information(dx, 3)[1][3], 1; atol=1e-5)
 	end
@@ -195,5 +195,5 @@ using Test
 		@test isapprox(result[2][2].entropy, 3, atol=etol)
 		@test isapprox(result[2][2].marginal_entropies[[1,2]], 2, atol=etol)
 	end
-	@test isapprox(maximise_entropy(ax, 2,  GPolymatroid(false, 1e-4, GCache(; init_len=100, max_len=200))).entropy, 3, atol=1e-3)
+	@test isapprox(maximize_entropy(ax, 2,  GPolymatroid(false, 1e-4, GCache(; init_len=100, max_len=200))).entropy, 3, atol=1e-3)
 end;

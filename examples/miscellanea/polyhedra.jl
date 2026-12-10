@@ -46,7 +46,7 @@ ent_3_zy = map(x -> x[index_3_zy], vertices_3_zy)
 # Those three values should be equal, if not, Zhang-Yeung inequalities change the maximum
 max_ent_1, id_max_1 = findmax(ent_1)
 max_ent_1_zy, id_max_1_zy = findmax(ent_1_zy)
-# Control of optimisation using polymatroid entropy method
+# Control of optimization using polymatroid entropy method
 max_ent_fixed_ent(distribution, 1, RawPolymatroid(0.0, false, SCS.Optimizer()))
 
 max_ent_2, id_max_2 = findmax(ent_2)

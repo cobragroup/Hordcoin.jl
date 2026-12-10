@@ -34,7 +34,7 @@ distribution = distribution ./ sum(distribution);
 
 for i in 1:4
 	println("marginal size ", i)
-	println("Entropy cmyk:", maximise_entropy(distribution, i, method = Cone()).entropy)
+	println("Entropy cmyk:", maximize_entropy(distribution, i, method = Cone()).entropy)
 end
 
 rgb_dist = zeros(8, 8, 8);
@@ -49,5 +49,5 @@ rgb_dist = rgb_dist ./ sum(rgb_dist);
 
 for i in 1:3
 	println("marginal size ", i)
-	println("Entropy rgb:", maximise_entropy(rgb_dist, i, method = Cone()).entropy)
+	println("Entropy rgb:", maximize_entropy(rgb_dist, i, method = Cone()).entropy)
 end

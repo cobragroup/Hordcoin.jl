@@ -2,11 +2,11 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/cobragroup/Hordcoin.jl/blob/main/LICENSE)
 
-Hordcoin provides methods for finding probability distributions with maximal Shannon entropy given a fixed marginal distribution or entropy up to a chosen order, and to compute the Connected Information. The package allows the selection of different optimisers.
+Hordcoin provides methods for finding probability distributions with maximal Shannon entropy given a fixed marginal distribution or entropy up to a chosen order, and to compute the Connected Information. The package allows the selection of different optimizers.
 
 This project was created as a part of the bachelor's thesis "Connected Information from Given Entropies" at the Faculty of Electrical Engineering, Czech Technical University in Prague, and of the paper "HORDCOIN: A Software Library for Higher Order Connected Information and Entropic Constraints Approximation". See the section [How to cite](#how-to-cite) to cite it appropriately.
 
-To maximise the entropy with marginal constraints, the package implements the following methods:
+To maximize the entropy with marginal constraints, the package implements the following methods:
 - Exponential Cone Programming (with different solvers)
 - Iterative Proportional Fitting Procedure
 - Projected Gradient Descent
@@ -32,11 +32,11 @@ The input data must satisfy the following requirements:
 
 ### Connected Information
 
-The main function of the package is `connected_information` that uses the the maximum entropy with constraints at different orders to compute the Connected Information. It takes as input the probability distribution or the (non-normalised) counts, along with the desired orders of Connected Information and the optimisation method.
+The main function of the package is `connected_information` that uses the the maximum entropy with constraints at different orders to compute the Connected Information. It takes as input the probability distribution or the (non-normalised) counts, along with the desired orders of Connected Information and the optimization method.
 
 When computing multiple Connected Information values for the same probability distribution, it is possible to pass the sizes (desired orders) as an array. This will speed up the process by chaining the computations and caching intermediate results, thereby reducing the number of maximizations.
 
-If no method is passed, the kind of optimisation is decided by the data type of the input:
+If no method is passed, the kind of optimization is decided by the data type of the input:
 - Int input triggers constraints on the marginal entropy and the RawPolymatroid method;
 - Float input triggers constraints on the marginal distributions and the Ipfp method.
 
@@ -52,9 +52,9 @@ using Hordcoin
 counts=cat([1 2; 3 4], [4 2; 1 3], dims=3);
 connected_information(counts, 2)
 ```
-Which will optimise (maximize entropy) constraining the marginal entropies (up to order 2) and should give a result similar to `(Dict(2 => 0.09310598013744764),Dict{Int64, EResult}(2 => EMFMEResult(2.89221815884257, Dict{Vector{Int64}, Float64}()), 1 => EMFMEResult(2.985324138980082, Dict{Vector{Int64}, Float64}()))`
+Which will optimize (maximize entropy) constraining the marginal entropies (up to order 2) and should give a result similar to `(Dict(2 => 0.09310598013744764),Dict{Int64, EResult}(2 => EMFMEResult(2.89221815884257, Dict{Vector{Int64}, Float64}()), 1 => EMFMEResult(2.985324138980082, Dict{Vector{Int64}, Float64}()))`
 
-The first dictionary contains the values of CI at the requested orders, the second contains the entropy of the maximally entropic distribution for every order of the constraints and an empty dictionary. Calling `connected_information` with the keyword argument `full_output=true` populated that dictionary with the entropy of all the marginal distributions. In this example something like `Dict{Vector{Int64}, Real}([2, 3] => 1.9854752967410236, [3] => 1.0000000007841423, [] => 2.0528470297191336e-11, [1] => 0.9927744539824459, [1, 3] => 1.9261207462548557, [1, 2, 3] => 2.8922181588425695, ...)`. This output can be large for high dimensional distributions, but can be useful for further analysis. It can be obtained from `maximise_entropy` (see below). In case of optimisation fixing the marginal distributions, the second element is an array containing the optimised probability distribution.
+The first dictionary contains the values of CI at the requested orders, the second contains the entropy of the maximally entropic distribution for every order of the constraints and an empty dictionary. Calling `connected_information` with the keyword argument `full_output=true` populated that dictionary with the entropy of all the marginal distributions. In this example something like `Dict{Vector{Int64}, Real}([2, 3] => 1.9854752967410236, [3] => 1.0000000007841423, [] => 2.0528470297191336e-11, [1] => 0.9927744539824459, [1, 3] => 1.9261207462548557, [1, 2, 3] => 2.8922181588425695, ...)`. This output can be large for high dimensional distributions, but can be useful for further analysis. It can be obtained from `maximize_entropy` (see below). In case of optimization fixing the marginal distributions, the second element is an array containing the optimized probability distribution.
 
 Notably, the following operations all give the same results:
 ```julia
@@ -82,13 +82,13 @@ Where the last one requires a Mosek license. (Academic licence easy to obtain at
 
 Other useful parameters for the Polymatroid methods are:
 - zhang_yeung: to enable the Zhang-Yeung inequalities complementing the Shannon inequalities and improving the approximation at higher orders (see paper),
-- optimizer: to chose between the SCS and the Mosek optimiser
+- optimizer: to chose between the SCS and the Mosek optimizer
 - mle_correction: (only RawPolymatroid) enables a rough correction for the finite sample
 - tolerance: (only GPolymatroid) enables a relaxation of the constraints to help convergence (sometimes it fails with the corrected entropies). Note: CI estimate can become negative due to the relaxed constraints.
 
 ### Other functions
 
-It is possible to access directly the entropy maximisation through the functions `maximise_entropy` for marginal constraints and entropic constraints. `maximise_entropy` takes as an input a probability distribution and the order of marginal distributions to constrain. The optimiser is an optional parameter that can have further specified parameters (such as the number of iterations, etc.). The function returns the probability distribution with maximal entropy in the form of `EMResult` (Entropy Maximisation Result) or an `EMFMEResult` (Entropy Maximisation with Fixed Marginal Entropies Result) depending of the method chosen. It's possible to pass a precomputed dictionary of entropies to speed up the computation.
+It is possible to access directly the entropy maximization through the functions `maximize_entropy` for marginal constraints and entropic constraints. `maximize_entropy` takes as an input a probability distribution and the order of marginal distributions to constrain. The optimizer is an optional parameter that can have further specified parameters (such as the number of iterations, etc.). The function returns the probability distribution with maximal entropy in the form of `EMResult` (Entropy Maximization Result) or an `EMFMEResult` (Entropy Maximization with Fixed Marginal Entropies Result) depending of the method chosen. It's possible to pass a precomputed dictionary of entropies to speed up the computation.
 
 The basic usage is the following:
 ```julia
@@ -96,13 +96,13 @@ using Hordcoin
 
 probability_distribution = [1/16; 3/16;; 3/16; 1/16;;; 1/16; 3/16;; 3/16; 1/16]
 marginal_size = 2
-maximise_entropy(probability_distribution, marginal_size)
+maximize_entropy(probability_distribution, marginal_size)
 ```
 Running the code with the optional parameter `method`:
 ```julia
 using SCS
 
-maximise_entropy(probability_distribution, marginal_size, method = Gradient(10, SCS.Optimizer()))
+maximize_entropy(probability_distribution, marginal_size, method = Gradient(10, SCS.Optimizer()))
 ```
 
 The package also contains three utility functions. `distribution_entropy` computes the information entropy of a probability distribution. `permutations_of_length` returns all permutations of a given size from elements from 1 to dims. `precompute_entropies` computes the entropy of all the marginal distributions to use with polymatroid methods choosing the plug-in estimator (possibly with MLE correction) or Grassberger correction.

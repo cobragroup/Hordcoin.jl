@@ -28,7 +28,7 @@ for i in 2:4
 			if tryMosek
 				println("Cone Mosek")
 				try
-					b = @benchmark maximise_entropy($distribution, $j, method = Cone(MosekTools.Optimizer()))
+					b = @benchmark maximize_entropy($distribution, $j, method = Cone(MosekTools.Optimizer()))
 					display(b)
 				catch e
 					if isa(e, Mosek.MosekError)
@@ -40,14 +40,14 @@ for i in 2:4
 				end
 			end
 			println("Cone SCS")
-			b = @benchmark maximise_entropy($distribution, $j, method = Cone())
+			b = @benchmark maximize_entropy($distribution, $j, method = Cone())
 			display(b)
 			println("ipfp 10 steps")
-			b = @benchmark maximise_entropy($distribution, $j, method = Ipfp(10))
+			b = @benchmark maximize_entropy($distribution, $j, method = Ipfp(10))
 			display(b)
 			try
 				println("Gradient")
-				b = @benchmark maximise_entropy($distribution, $j, method = Gradient(10))
+				b = @benchmark maximize_entropy($distribution, $j, method = Gradient(10))
 				display(b)
 			catch e
 				println("DomainError")
@@ -64,7 +64,7 @@ try
 		if tryMosek
 			println("marginal size ", j)
 			println("Cone Mosek")
-			b = @benchmark maximise_entropy($distribution, $j, method = Cone(MosekTools.Optimizer()))
+			b = @benchmark maximize_entropy($distribution, $j, method = Cone(MosekTools.Optimizer()))
 			display(b)
 		end
 	end

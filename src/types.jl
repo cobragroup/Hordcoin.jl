@@ -2,7 +2,7 @@
 abstract type AbstractMaximizationMethod end
 
 """
-Abstract supertype for methods used to maximise entropy with fixed marginal constraints.
+Abstract supertype for methods used to maximize entropy with fixed marginal constraints.
 """
 abstract type AbstractMarginalMethod <: AbstractMaximizationMethod end
 
@@ -21,7 +21,7 @@ Base.show(io::IO, ::MIME"text/plain", method::Cone) =
 Base.show(io::IO, method::Cone) =
 	print(io, "Cone(optimizer = ", first(split(repr(method.optimizer), '\n')), "())")
 """
-Marginal method that uses a gradient-based approach for entropy maximisation.
+Marginal method that uses a gradient-based approach for entropy maximization.
 
 # Parameters
 - `iterations::Int`: Number of iterations to run, defaults to `10`.
@@ -58,7 +58,7 @@ Base.show(io::IO, method::Ipfp) =
 
 
 """
-Abstract supertype for different entropy maximisation strategies.
+Abstract supertype for different entropy maximization strategies.
 """
 abstract type AbstractEntropyMethod <: AbstractMaximizationMethod end
 
@@ -138,12 +138,12 @@ Base.show(io::IO, method::GPolymatroid) =
 	print(io, "GPolymatroid(zhang_yeung = ", method.zhang_yeung, ", optimizer = ", first(split(repr(method.optimizer), '\n')), "(), tolerance = ", method.tolerance, ", cache = GCache(max_len = ", method.cache.max_len, "))")
 
 """
-Abstract supertype for structs containing the results of entropy maximisation.
+Abstract supertype for structs containing the results of entropy maximization.
 """
 abstract type EResult end
 
 """
-Holds the result of an entropy maximisation, storing the computed entropy value and the corresponding joint probability distribution.
+Holds the result of an entropy maximization, storing the computed entropy value and the corresponding joint probability distribution.
 
 # Parameters
 - `entropy::Float64`: The computed entropy value.
@@ -169,12 +169,12 @@ Base.show(io::IO, result::EMResult) =
 	print(io, "EMResult(", result.entropy, ", ", result.joint_probability, ", ", result.method, ")")
 
 """
-Holds the result of an entropy maximisation with fixed marginal entropies, storing the computed entropy value and the corresponding marginal entropies.
+Holds the result of an entropy maximization with fixed marginal entropies, storing the computed entropy value and the corresponding marginal entropies.
 
 # Parameters
 - `entropy::Float64`: The computed entropy value.
 - `marginal_entropies::Dict{Vector{Int64}, T}`: The joint probability distribution.
-- `method::Union{AbstractEntropyMethod, Nothing}`: The method used for entropy maximisation.
+- `method::Union{AbstractEntropyMethod, Nothing}`: The method used for entropy maximization.
 """
 struct EMFMEResult <: EResult
 	entropy::Float64
