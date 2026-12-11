@@ -197,7 +197,7 @@ function polymatroid_optim(method::PolymatroidEntropyMethod,
 		@warn "Model is not feasible" method termination_status(model) primal_status(model) marginal_size numVariables numConstraints
 	else
 		violations = primal_feasibility_report(model)
-		if length(violations)>0
+		if length(violations)>0 && findmax(violations)[1] > method.tolerance.eps_abs #still triggers when eps_abs and eps_rel play together
 			numConstraints = num_constraints(model; count_variable_in_set_constraints = true)
 			numVariables = num_variables(model)
 			@warn "Found $(length(violations)) violations." method marginal_size numConstraints numVariables findmax(violations)
