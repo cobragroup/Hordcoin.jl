@@ -237,8 +237,7 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 
 	for m in orders
 		if (isnan(dict_results[m].entropy) || isnan(dict_results[m-1].entropy))
-			n = m-1
-			println("WARNING, order $m or $n has NaN entropy, skipping...")
+			@warn "Order $m or $(m-1) has NaN entropy."
 			ret_dict[m] = NaN
 			continue
 		end
@@ -378,8 +377,7 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 
 	for m in orders
 		if (isnan(dict_results[m].entropy) || isnan(dict_results[m-1].entropy))
-			n=m-1
-			println("WARNING, order $m or $n has NaN entropy, skipping...")
+			@warn "Order $m or $(m-1) has NaN entropy."
 			ret_dict[m] = NaN
 			continue
 		end
