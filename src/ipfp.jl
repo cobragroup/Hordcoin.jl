@@ -41,6 +41,7 @@ function ipfp(joint_probability::Array{T}, marginals; iterations::Integer=1000, 
     new_distribution = fill(1/length(joint_probability) , size(joint_probability))
 
     converged = false
+    max_err = 0
     for _ in 1:iterations
         for (constraint, im) in zip(constraints, inverse_marginals)
             current = sum(new_distribution; dims=im)
@@ -60,10 +61,12 @@ function ipfp(joint_probability::Array{T}, marginals; iterations::Integer=1000, 
 
     if !converged
         @warn "IPFP did not converge within $iterations iterations. Maximum error: $max_err"
-    end
-    total = sum(new_distribution)
-    if total > 0
-        new_distribution .= new_distribution / total
+        new_distribution .= NaN
+    else
+        total = sum(new_distribution)
+        if total > 0
+            new_distribution .= new_distribution / total
+        end
     end
 
     return EMResult(new_distribution)

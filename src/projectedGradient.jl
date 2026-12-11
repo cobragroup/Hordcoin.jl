@@ -38,29 +38,12 @@ function project_to_constraints(data, joint_probability::Array{<:AbstractFloat},
 
 	optimize!(model)
 
-	any(x -> x < 0, value.(q)) &&
-		throw(DomainError("Solver wasn't able to solve least square distance without negative probability"))
+	if any(x -> x < 0, value.(q))
+		@warn "Solver wasn't able to solve least square distance without negative probability"
+		return joint_probability*NaN
+	end
 	return value.(p)
 end
-
-"""
-	project_with_model(data, joint_probability::Array{Float64}, marginals, optimizer::SCS.Optimizer) -> Vector{Float64}
-
-Shorthand to call `project_to_constraints` using SCS.
-"""
-function project_with_model(data, joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimizer::SCS.Optimizer)::Array{Float64}
-	project_to_constraints(data, joint_probability, marginals; model = Model(typeof(optimizer)))
-end
-
-"""
-	project_with_model(data, joint_probability::Array{Float64}, marginals, optimizer::MosekTools.Optimizer) -> Vector{Float64}
-
-Shorthand to call `project_to_constraints` using Mosek.
-"""
-function project_with_model(data, joint_probability::Array{<:AbstractFloat}, marginals::Vector{Tuple}, optimizer::MosekTools.Optimizer)::Array{Float64}
-	project_to_constraints(data, joint_probability, marginals; model = Model(typeof(optimizer)))
-end
-
 
 
 """
@@ -89,7 +72,7 @@ Performs gradient ascent on entropy, followed by a projection onto the marginalâ
 
 Returns an `EMResult` with the fitted distribution.
 """
-function descent(data, marginals::Vector{Tuple}; iterations = 1000, optimizer::MathOptInterface.AbstractOptimizer)::EMResult
+function descent(data, marginals::Vector{Tuple}; iterations = 1000, optimizer::MathOptInterface.AbstractOptimizer=SCS.Optimizer())::EMResult
 	step = 0.01
 	flat = vec(data)
 
@@ -99,7 +82,10 @@ function descent(data, marginals::Vector{Tuple}; iterations = 1000, optimizer::M
 	@showprogress for _ in 1:iterations
 		flat += step * partial_der_entropy.(flat; default = def)
 		flat[flat.<0] .= 0
-		flat = project_with_model(flat, data, marginals, optimizer)
+		flat = project_to_constraints(flat, data, marginals; model = Model(typeof(optimizer)))
+		if any(x -> isnan(x), flat)
+			break
+		end
 	end
 
 	return EMResult(reshape(flat, size(data)))
