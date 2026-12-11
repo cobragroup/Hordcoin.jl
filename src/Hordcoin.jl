@@ -13,6 +13,7 @@ using MosekTools
 
 using CDDLib
 
+export AbstractMarginalMethod
 export Cone
 export Gradient
 export Ipfp
@@ -235,6 +236,12 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 	ret_dict = Dict{Int, Float64}()
 
 	for m in orders
+		if (isnan(dict_results[m].entropy) || isnan(dict_results[m-1].entropy))
+			n = m-1
+			println("WARNING, order $m or $n has NaN entropy, skipping...")
+			ret_dict[m] = NaN
+			continue
+		end
 		ret_dict[m] = dict_results[m-1].entropy - dict_results[m].entropy
 		if ret_dict[m] < 0
 			@warn "Connected information at order $m is negative: $(ret_dict[m])"
@@ -371,7 +378,8 @@ function connected_information(joint_probability::Array{T}, orders::Vector{<:Int
 
 	for m in orders
 		if (isnan(dict_results[m].entropy) || isnan(dict_results[m-1].entropy))
-			println("WARNING, order $m or $m-1 has NaN entropy, skipping...")
+			n=m-1
+			println("WARNING, order $m or $n has NaN entropy, skipping...")
 			ret_dict[m] = NaN
 			continue
 		end
